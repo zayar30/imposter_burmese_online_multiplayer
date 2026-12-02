@@ -736,7 +736,7 @@ export default function MultiplayerScreen({ language, onBack }) {
                   <div className="local-invite">
                     {inviteQr ? (
                       <>
-                        <div className="qr-card"><QRCodeSVG value={inviteQr} size={260} title={text.scanTitle} /></div>
+                        <div className="qr-card"><QRCodeSVG value={inviteQr} size={340} title={text.scanTitle} /></div>
                         <button className="secondary-button" disabled={answerAccepted} onClick={() => setScanner("answer")}>{text.scanAnswer}</button>
                       </>
                     ) : (
@@ -748,7 +748,7 @@ export default function MultiplayerScreen({ language, onBack }) {
               </>
             ) : (
               <>
-                {answerQr && <div className="qr-card"><QRCodeSVG value={answerQr} size={260} title={text.scanTitle} /></div>}
+                {answerQr && <div className="qr-card"><QRCodeSVG value={answerQr} size={340} title={text.scanTitle} /></div>}
                 <p className="multiplayer-note">{guestTransportRef.current ? text.waiting : text.waitingConnection}</p>
               </>
             )}

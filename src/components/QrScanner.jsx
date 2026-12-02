@@ -22,7 +22,13 @@ export default function QrScanner({ onScan, onCancel, copy }) {
     let active = true;
     const startPromise = scanner.start(
       { facingMode: "environment" },
-      { fps: 10 },
+      {
+        fps: 15,
+        qrbox: (viewfinderWidth, viewfinderHeight) => {
+          const edge = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.9);
+          return { width: edge, height: edge };
+        },
+      },
       (value) => {
         if (!active) return;
         active = false;

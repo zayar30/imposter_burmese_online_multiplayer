@@ -560,7 +560,7 @@ button { cursor: pointer; }
   border-radius: 12px;
   background: #fff;
 }
-.qr-card svg { display: block; width: min(260px, 70vw); height: auto; }
+.qr-card svg { display: block; width: min(340px, 85vw); height: auto; }
 .local-invite { display: grid; gap: 10px; }
 .room-leave-button { margin-top: 4px; }
 .multiplayer-error {
