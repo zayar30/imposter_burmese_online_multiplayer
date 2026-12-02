@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 
 export default function QrScanner({ onScan, onCancel, copy }) {
   const generatedId = useId();
@@ -16,11 +16,13 @@ export default function QrScanner({ onScan, onCancel, copy }) {
   }, [copy]);
 
   useEffect(() => {
-    const scanner = new Html5Qrcode(scannerId);
+    const scanner = new Html5Qrcode(scannerId, {
+      formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+    });
     let active = true;
     const startPromise = scanner.start(
       { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 240, height: 240 } },
+      { fps: 10 },
       (value) => {
         if (!active) return;
         active = false;
