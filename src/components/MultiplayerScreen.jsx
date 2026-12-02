@@ -56,7 +56,9 @@ const translations = {
     invalidCount: "Choose an imposter count that leaves at least 2 normal players.",
     full: "This room already has 20 players.",
     waitingConnection: "Connecting to the host…",
+    connectingGuest: "Connecting to guest…",
     localNote: "All devices must be connected to the host’s Wi-Fi hotspot.",
+    localConnectionTimeout: "Couldn’t connect in 20 seconds. Check both phones are on the same Wi-Fi/hotspot, create a new QR, and try again.",
     offlineNote: "For offline play, install or open the PWA on each device before losing internet.",
     scanError: "Could not read that QR code.",
     camera: "Your browser needs camera permission to scan QR codes.",
@@ -113,7 +115,9 @@ const translations = {
     invalidCount: "ပုံမှန်ကစားသမား အနည်းဆုံး ၂ ယောက်ကျန်မည့် အရေအတွက်ကို ရွေးပါ။",
     full: "အခန်းတွင် ကစားသမား ၂၀ ယောက်ပြည့်နေပါပြီ။",
     waitingConnection: "အိမ်ရှင်နှင့် ချိတ်ဆက်နေသည်…",
+    connectingGuest: "ဧည့်သည်နှင့် ချိတ်ဆက်နေသည်…",
     localNote: "စက်အားလုံးသည် အိမ်ရှင်၏ Wi-Fi ဟော့စပေါ့နှင့် ချိတ်ထားရပါမည်။",
+    localConnectionTimeout: "စက္ကန့် ၂၀ အတွင်း မချိတ်ဆက်နိုင်ပါ။ ဖုန်းနှစ်လုံးလုံးကို Wi-Fi တစ်ခုတည်းတွင် ချိတ်ပြီး QR အသစ်ဖန်တီးကာ ပြန်ကြိုးစားပါ။",
     offlineNote: "အင်တာနက်မရှိဘဲကစားရန် စက်တိုင်းတွင် PWA ကို ကြိုတင်ဖွင့်ထားပါ။",
     scanError: "QR ကုဒ်ကို ဖတ်၍မရပါ။",
     camera: "QR ဖတ်ရန် ကင်မရာခွင့်ပြုချက် လိုအပ်ပါသည်။",
@@ -496,14 +500,25 @@ export default function MultiplayerScreen({ language, onBack }) {
       return;
     }
     if (scanner === "answer" && activeInviteRef.current) {
+      const invite = activeInviteRef.current;
+      setAnswerAccepted(true);
       try {
-        await activeInviteRef.current.acceptAnswer(value);
-        setAnswerAccepted(true);
+        await invite.acceptAnswer(value);
       } catch (scanError) {
-        setError(scanError.message || text.scanError);
+        if (scanError.message === "LOCAL_CONNECTION_TIMEOUT") {
+          if (activeInviteRef.current === invite) {
+            invite.close();
+            activeInviteRef.current = null;
+            setInviteQr("");
+          }
+          setError(text.localConnectionTimeout);
+        } else {
+          setError(scanError.message || text.scanError);
+        }
+        setAnswerAccepted(false);
       }
     }
-  }, [scanner, startLocalGuest, text.scanError]);
+  }, [scanner, startLocalGuest, text.localConnectionTimeout, text.scanError]);
 
   const startRound = () => {
     if (roundStartedRef.current) return;
@@ -738,6 +753,7 @@ export default function MultiplayerScreen({ language, onBack }) {
                       <>
                         <div className="qr-card"><QRCodeSVG value={inviteQr} size={340} title={text.scanTitle} /></div>
                         <button className="secondary-button" disabled={answerAccepted} onClick={() => setScanner("answer")}>{text.scanAnswer}</button>
+                        {answerAccepted && <p className="multiplayer-note" role="status">{text.connectingGuest}</p>}
                       </>
                     ) : (
                       <button className="secondary-button" disabled={creatingInvite} onClick={makeLocalInvite}>{text.makeInvite}</button>

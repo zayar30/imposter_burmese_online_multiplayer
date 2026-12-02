@@ -1,4 +1,4 @@
-const CACHE_NAME = "imposter-pwa-v5";
+const CACHE_NAME = "imposter-pwa-v6";
 const APP_SHELL_URL = new URL("./", self.registration.scope).href;
 
 self.addEventListener("install", (event) => {
@@ -12,9 +12,20 @@ self.addEventListener("install", (event) => {
       .map((match) => new URL(match[1], APP_SHELL_URL))
       .filter((url) => url.origin === self.location.origin)
       .map((url) => url.href);
+    const workerUrls = [];
     await Promise.all(assetUrls.map(async (url) => {
       const response = await fetch(url);
       if (!response.ok) throw new Error(`Failed to cache app asset: ${url}`);
+      const workerReferences = url.endsWith(".js")
+        ? [...(await response.clone().text()).matchAll(/(?:\.\/)?qr-scanner-worker\.min-[\w-]+\.js/g)]
+        : [];
+      await cache.put(url, response);
+      workerReferences.forEach(([workerUrl]) => workerUrls.push(new URL(workerUrl, url).href));
+    }));
+    if (!workerUrls.length) throw new Error("Failed to locate the QR scanner worker in app assets.");
+    await Promise.all([...new Set(workerUrls)].map(async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Failed to cache QR scanner worker: ${url}`);
       await cache.put(url, response);
     }));
     await self.skipWaiting();

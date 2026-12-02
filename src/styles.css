@@ -617,8 +617,8 @@ button { cursor: pointer; }
 }
 .qr-scanner { width: min(100%, 440px); max-height: 90dvh; overflow-y: auto; }
 .qr-scanner h2 { margin-top: 0; }
-.qr-scanner [id^="qr-reader-"] { width: 100%; }
-.qr-scanner video { max-width: 100%; border-radius: 12px; }
+.qr-camera-wrap { position: relative; width: 100%; overflow: hidden; border-radius: 12px; }
+.qr-camera-wrap video { display: block; width: 100%; max-width: 100%; max-height: 60dvh; object-fit: cover; border-radius: 12px; }
 .qr-scanner .secondary-button { margin-top: 12px; }
 
 @media (max-height: 700px) {

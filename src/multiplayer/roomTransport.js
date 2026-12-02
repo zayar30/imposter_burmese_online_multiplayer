@@ -116,6 +116,32 @@ function waitForIceGathering(peerConnection) {
   });
 }
 
+function waitForDataChannelOpen(channel) {
+  if (channel.readyState === "open") return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      window.clearTimeout(timeout);
+      channel.removeEventListener("open", onOpen);
+      channel.removeEventListener("close", onClose);
+    };
+    const onOpen = () => {
+      cleanup();
+      resolve();
+    };
+    const onClose = () => {
+      cleanup();
+      reject(new Error("LOCAL_CONNECTION_CLOSED"));
+    };
+    const timeout = window.setTimeout(() => {
+      cleanup();
+      reject(new Error("LOCAL_CONNECTION_TIMEOUT"));
+    }, 20000);
+    channel.addEventListener("open", onOpen, { once: true });
+    channel.addEventListener("close", onClose, { once: true });
+    if (channel.readyState === "open") onOpen();
+  });
+}
+
 export async function connectOnlineHost(code, handlers) {
   const peerConnections = new Map();
   const dataConnections = new Map();
@@ -340,6 +366,7 @@ export async function createLocalHostConnection(handlers) {
           throw new Error("That answer QR code does not match this invitation.");
         }
         await peerConnection.setRemoteDescription(answer.description);
+        await waitForDataChannelOpen(channel);
       },
       send: (message) => connection.send(message),
       close: () => connection.close(),
