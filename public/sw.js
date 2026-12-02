@@ -1,4 +1,4 @@
-const CACHE_NAME = "imposter-pwa-v3";
+const CACHE_NAME = "imposter-pwa-v4";
 const APP_SHELL_URL = new URL("./", self.registration.scope).href;
 
 self.addEventListener("install", (event) => {
